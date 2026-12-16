@@ -5,16 +5,21 @@ export const CARD_W = 360;
 export const CARD_H = 640;
 const SCALE = 3; // 360×640 → 1080×1920
 
-/** How many lines a text box takes on the page: line boxes that don't overlap vertically. */
+/**
+ * How many lines a text box takes on the page. A new line starts more than half a line below the last
+ * one; big headings have tight line spacing, so their lines overlap and can't be told apart by edges.
+ */
 function lineCount(el: HTMLElement): number {
   const range = document.createRange();
   range.selectNodeContents(el);
   const rects = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0).sort((a, b) => a.top - b.top);
   let lines = 0;
-  let bottom = -Infinity;
+  let lastTop = -Infinity;
   for (const r of rects) {
-    if (r.top >= bottom - 1) lines++;
-    bottom = Math.max(bottom, r.bottom);
+    if (r.top - lastTop > r.height / 2) {
+      lines++;
+      lastTop = r.top;
+    }
   }
   return lines;
 }
