@@ -115,7 +115,7 @@ const silent: Maker = (s) =>
             <div className="stack">
               {s.silent.map((m, i) => (
                 <Bubble key={m.name} side={i % 2 ? 'right' : 'left'} split>
-                  <span className="bubble-name">{n(m.name)}</span>
+                  <span className="bubble-name">{n(m.name, true)}</span>
                   <span className="bubble-meta">
                     {num(m.count)} message{m.count === 1 ? '' : 's'} <span className="ticks">✓✓</span>
                   </span>

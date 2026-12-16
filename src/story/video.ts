@@ -1,7 +1,7 @@
 import { getFontEmbedCSS, toCanvas } from 'html-to-image';
 import { AudioBufferSource, BufferTarget, CanvasSource, canEncodeAudio, canEncodeVideo, Mp4OutputFormat, Output, QUALITY_HIGH } from 'mediabunny';
 import { animationEnd, applyFrame } from './animate';
-import { CARD_H, CARD_W } from './exportImage';
+import { CARD_H, CARD_W, holdLines } from './exportImage';
 import { renderSong } from './music';
 
 /**
@@ -57,6 +57,7 @@ export async function makeVideo(slides: VideoSlide[], onProgress: (fraction: num
   await output.start();
 
   const total = slides.reduce((a, s) => a + s.seconds, 0);
+  const releases: (() => void)[] = [];
   try {
     await document.fonts.ready;
     // Embedding the font once (not per frame) is what makes frame-by-frame snapshots fast enough.
@@ -66,6 +67,9 @@ export async function makeVideo(slides: VideoSlide[], onProgress: (fraction: num
     let at = 0;
     let prev: HTMLCanvasElement | null = null;
     for (const s of slides) {
+      // Measure lines with the slide finished (numbers counted up), then animate from the start.
+      applyFrame(s.el, Infinity);
+      releases.push(holdLines(s.el));
       const moving = Math.min(animationEnd(s.el), s.seconds);
       const frames = Math.ceil(moving * ANIM_FPS);
       for (let f = 0; f < frames; f++) {
@@ -104,5 +108,6 @@ export async function makeVideo(slides: VideoSlide[], onProgress: (fraction: num
     throw e;
   } finally {
     for (const s of slides) applyFrame(s.el, Infinity);
+    for (const release of releases) release();
   }
 }
