@@ -69,27 +69,16 @@ export class StoryMusic {
   private ctx: AudioContext | null = null;
   private gain: GainNode | null = null;
   private src: AudioBufferSourceNode | null = null;
-  /** Off unless the visitor turned music on before ('0' = not muted). */
-  muted = localStorage.getItem(MUTE_KEY) !== '0';
+  muted = localStorage.getItem(MUTE_KEY) === '1';
   private ducked = false;
   private onVis = () => (document.hidden ? this.ctx?.suspend() : this.ctx?.resume());
 
-  /**
-   * The song takes a few seconds to render. It starts when the story opens if music is on, or the first
-   * time someone turns it on, so phones don't spend that work on music nobody hears.
-   */
-  private loop: ReturnType<typeof renderLoop> | null = null;
+  /** Rendering needs no tap, so it starts as soon as the story opens; the tap only starts playback. */
+  private readonly loop: ReturnType<typeof renderLoop>;
 
-  constructor(private readonly songId: string = MUSIC) {
-    if (!this.muted) this.render();
-  }
-
-  private render() {
-    if (!this.loop) {
-      this.loop = renderLoop(this.songId);
-      this.loop.catch(() => {});
-    }
-    return this.loop;
+  constructor(songId: string = MUSIC) {
+    this.loop = renderLoop(songId);
+    this.loop.catch(() => {});
   }
 
   /** Safe to call on every tap: starts once. */
@@ -104,7 +93,7 @@ export class StoryMusic {
     this.gain.gain.value = 0;
     this.gain.connect(ctx.destination);
     document.addEventListener('visibilitychange', this.onVis);
-    void this.render().then(({ buffer, loopStart, loopEnd }) => {
+    void this.loop.then(({ buffer, loopStart, loopEnd }) => {
       if (this.ctx !== ctx) return;
       const src = ctx.createBufferSource();
       src.buffer = buffer;
@@ -120,7 +109,6 @@ export class StoryMusic {
 
   setMuted(m: boolean) {
     this.muted = m;
-    if (!m) this.render();
     localStorage.setItem(MUTE_KEY, m ? '1' : '0');
     this.apply();
   }
