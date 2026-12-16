@@ -1,0 +1,12 @@
+node_modules
+dist
+.env.local
+*.zip
+.dev.vars
+.wrangler
+.music-previews/
+backups/
+.claude/
+.DS_Store
+# The test fixture is a made-up chat; real exports (*.zip) stay out.
+!tests/fixtures/*.zip

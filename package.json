@@ -1,0 +1,38 @@
+{
+  "name": "group-report-card",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "inspect": "tsx scripts/inspect.ts",
+    "stats": "tsx scripts/stats.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "launch-check": "npm run build && tsx scripts/launch-check.ts",
+    "deploy": "npm run launch-check && wrangler pages deploy dist --project-name group-report-card --branch main --commit-dirty=true",
+    "preview": "wrangler pages dev dist --port 8788 --ip 127.0.0.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.173.1"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "fflate": "^0.8.4",
+    "html-to-image": "^1.11.13",
+    "mediabunny": "^1.66.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

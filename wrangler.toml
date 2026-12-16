@@ -1,0 +1,4 @@
+name = "group-report-card"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+# A static site: no Functions, no storage, no secrets.
