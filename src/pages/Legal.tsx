@@ -19,7 +19,7 @@ const PAGES: Record<string, { title: string; body: ReactNode }> = {
         </p>
         <p>The images and video you save or share go only where you send them.</p>
         <h2>What your browser keeps</h2>
-        <p>Only one setting: whether you turned the music off. Nothing from your chat is stored.</p>
+        <p>Only two settings: whether you turned the music on, and which version of the site you picked (India or International). Nothing from your chat is stored.</p>
         <h2>Analytics</h2>
         <p>
           The site is hosted on Cloudflare Pages. We may use Cloudflare Web Analytics, which counts page visits without cookies and without building a profile of you. No ads, no
