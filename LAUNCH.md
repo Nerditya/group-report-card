@@ -5,7 +5,8 @@ The site is static: no Functions, no storage, no secrets. Publishing is building
 ## First time
 
 1. `npx wrangler login` (opens Cloudflare in the browser; approve it).
-2. `npx wrangler pages project create group-report-card --production-branch main`
+2. `npx wrangler pages project create group-report-card --production-branch main --force`
+   (`--force` creates a classic Pages project; without it, newer Wrangler tries to make a Worker and fails on this config.)
    Cloudflare answers with the address, e.g. `group-report-card.pages.dev`.
 3. Put that address in `SITE_DOMAIN` in `src/config.ts` (it's the watermark on every card and in link previews).
 4. Open `http://127.0.0.1:5173/?og` with `npm run dev` running, to remake the link-preview image with the new address.

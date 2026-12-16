@@ -1,7 +1,7 @@
 /** Product config. Everything runs in the browser; there is no server. */
 export const PRODUCT_NAME = 'Group Report Card';
-/** Watermark on every card. Placeholder until the domain is bought. */
-export const SITE_DOMAIN = 'groupreportcard.in';
+/** Watermark on every card and the address in link previews. */
+export const SITE_DOMAIN = 'group-report-card.pages.dev';
 /** Background music for the story and video: one of the ids in src/story/songs.ts. Preview them at /?music (dev). */
 export const MUSIC = 'ukulele';
 /** Optional: an inbox for feedback, shown in the footer and privacy page. Leave empty to show none. */

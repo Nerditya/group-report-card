@@ -9,7 +9,7 @@ const fails: string[] = [];
 const warns: string[] = [];
 const ok: string[] = [];
 
-if (SITE_DOMAIN === 'groupreportcard.in') warns.push(`Domain is still the placeholder "${SITE_DOMAIN}" (card watermark, link previews). Set SITE_DOMAIN in src/config.ts.`);
+if (SITE_DOMAIN.includes('groupreportcard.in')) warns.push(`Domain is still the placeholder "${SITE_DOMAIN}" (card watermark, link previews). Set SITE_DOMAIN in src/config.ts.`);
 else ok.push(`Domain: ${SITE_DOMAIN}`);
 
 if (!existsSync('dist/index.html')) fails.push('No build: run npm run build');

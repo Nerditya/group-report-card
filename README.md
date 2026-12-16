@@ -4,6 +4,8 @@ A free, browser-only recap of a WhatsApp group chat export: an animated story wi
 
 Two versions, picked from the device's time zone: India (Hinglish punchlines, lakh-style numbers) and International (plain English). Visitors can switch in the footer; `?region=in` or `?region=intl` forces one.
 
+**Live: https://group-report-card.pages.dev**
+
 Made by **Aditya Patil** · [Instagram](https://www.instagram.com/aditya.in.sight) · [X](https://x.com/AdityaP03874881) · [LinkedIn](https://www.linkedin.com/in/aditya-patil-04b883223/) · [GitHub](https://github.com/Nerditya)
 
 ## Develop
