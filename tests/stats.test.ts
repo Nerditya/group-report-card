@@ -105,9 +105,36 @@ describe('fairness fixes from a real export', () => {
     for (let i = 0; i < 40; i++) m.push(msg(i, i % 2 ? 'Rohan Verma' : 'Abhinav', i % 2 ? 'abhinav sun' : 'verma bhai movie'));
     const s = stats(m);
     const w = s.words.map((x) => x.word);
-    expect(w).not.toContain('tiwari');
+    expect(w).not.toContain('verma');
     expect(w).not.toContain('abhinav');
     expect(w).toContain('movie');
+  });
+
+  // Messages per member, posted round-robin so nobody else's stats get in the way.
+  const group = (counts: Record<string, number>) => {
+    const m: Message[] = [];
+    let min = 0;
+    for (const [who, n] of Object.entries(counts)) for (let i = 0; i < n; i++) m.push(msg((min += 3), who));
+    return stats(m);
+  };
+
+  it('silent ones are only members under half an equal share, quietest first', () => {
+    // 8 members, 1,000 messages: an equal share is 12.5%, so silent means under 6.25%.
+    const s = group({ Rohan: 300, Sneha: 150, Priya: 150, Kabir: 150, Arjun: 100, Meera: 90, Vikram: 45, Tanya: 15 });
+    expect(s.silent.map((x) => x.name)).toEqual(['Tanya', 'Vikram']);
+    expect(s.awards['Tanya']).toContain('Silent Observer');
+    expect(s.awards['Meera'] ?? []).not.toContain('Silent Observer');
+  });
+
+  it('a group where everyone talks has no silent ones', () => {
+    const s = group({ A: 120, B: 110, C: 100, D: 95, E: 90, F: 85 });
+    expect(s.silent).toEqual([]);
+    expect(Object.values(s.awards).flat()).not.toContain('Silent Observer');
+  });
+
+  it('at most three silent ones, the quietest', () => {
+    const s = group({ A: 500, B: 400, C: 300, D: 10, E: 8, F: 6, G: 4 });
+    expect(s.silent.map((x) => x.name)).toEqual(['G', 'F', 'E']);
   });
 
   it('comedian needs 5 laughs, for the slide and the award alike', () => {

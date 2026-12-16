@@ -18,6 +18,11 @@ const MIN_REPLY_SHARE = 0.05;
 export const COMEDIAN_MIN = 5;
 /** Good-mornings needed for the Good Morning Champion slide and award: 4 in a year isn't a champion. */
 export const GM_MIN = 8;
+/**
+ * "Silent" means sending less than this fraction of an equal share of the chat: under 6.25% in a group of
+ * 8 (half of 12.5%). The quietest three who qualify make the slide; if nobody is that quiet, there is no slide.
+ */
+export const SILENT_SHARE = 0.5;
 
 export interface Count {
   name: string;
@@ -197,8 +202,9 @@ export function computeStats(cov: Coverage): Stats {
     .map(([name, count]) => ({ name, count, share: count / total }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 
-  // Silent ones: bottom 3 (min 1 message), only when the group is big enough for it to be a joke.
-  const silent = members.length >= 5 ? members.slice(-3).reverse().map(({ name, count }) => ({ name, count })) : [];
+  // Silent ones: the quietest 3 of those who really are quiet, only when the group is big enough for it to be a joke.
+  const quiet = members.length >= 5 ? members.filter((m) => m.share < SILENT_SHARE / members.length) : [];
+  const silent = quiet.slice(-3).reverse().map(({ name, count }) => ({ name, count }));
 
   // Reply king: fastest median among members with enough replies. Exports are usually to the minute,
   // so medians tie a lot: break ties by the share of replies sent within the same minute, then by volume.
