@@ -34,7 +34,10 @@ export function Story({ stats, onReset }: { stats: Stats; onReset: () => void })
 
   /* ---------------- Playback: animations, autoplay, music ---------------- */
   const music = useMemo(() => new StoryMusic(), []);
-  useEffect(() => () => music.stop(), [music]);
+  useEffect(() => {
+    music.start(); // plays at once if the upload tap unlocked sound; otherwise the first tap here starts it
+    return () => music.stop();
+  }, [music]);
   const [muted, setMuted] = useState(music.muted);
   const [video, setVideo] = useState<VideoState>({ phase: 'idle' });
 

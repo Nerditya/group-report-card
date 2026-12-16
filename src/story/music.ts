@@ -64,13 +64,40 @@ export async function renderLoop(songId: string = MUSIC, sampleRate = 48_000) {
 
 const MUTE_KEY = 'grc:muted';
 
-/** The story's background music. Browsers allow sound only after a tap, so call `start()` from one. */
+/** One audio context for the page: once a tap has unlocked it, every story can use it. */
+let shared: AudioContext | null = null;
+
+/**
+ * Call from the tap that opens a story (the upload button, the date question). Browsers only allow
+ * sound that a tap started, and the story opens a few seconds after the tap, once the chat is read.
+ * Unlocking here lets the music start the moment the story appears, with no second tap.
+ */
+export function unlockAudio() {
+  try {
+    // iPhone: web audio is silenced by the ring/silent switch unless the page says it plays media.
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession) nav.audioSession.type = 'playback';
+    shared ??= new AudioContext();
+    if (shared.state !== 'running') void shared.resume();
+    // Older iPhones unlock only on a sound started inside the tap: one silent sample.
+    const blip = shared.createBufferSource();
+    blip.buffer = shared.createBuffer(1, 1, shared.sampleRate);
+    blip.connect(shared.destination);
+    blip.start();
+  } catch {
+    /* no Web Audio: the story is still fine, just silent */
+  }
+}
+
+/** The story's background music. Starts when the story opens if a tap unlocked sound, else on the first tap in it. */
 export class StoryMusic {
   private ctx: AudioContext | null = null;
   private gain: GainNode | null = null;
   private src: AudioBufferSourceNode | null = null;
   muted = localStorage.getItem(MUTE_KEY) === '1';
   private ducked = false;
+  /** Bumped by stop(), so a song that finishes rendering after the story closed never starts. */
+  private run = 0;
   private onVis = () => (document.hidden ? this.ctx?.suspend() : this.ctx?.resume());
 
   /** Rendering needs no tap, so it starts as soon as the story opens; the tap only starts playback. */
@@ -87,14 +114,16 @@ export class StoryMusic {
       if (this.ctx.state === 'suspended' && !document.hidden) void this.ctx.resume();
       return;
     }
-    const ctx = new AudioContext();
+    const ctx = (shared ??= new AudioContext());
+    if (ctx.state === 'suspended' && !document.hidden) void ctx.resume();
     this.ctx = ctx;
+    const run = ++this.run;
     this.gain = ctx.createGain();
     this.gain.gain.value = 0;
     this.gain.connect(ctx.destination);
     document.addEventListener('visibilitychange', this.onVis);
     void this.loop.then(({ buffer, loopStart, loopEnd }) => {
-      if (this.ctx !== ctx) return;
+      if (this.run !== run || this.ctx !== ctx) return;
       const src = ctx.createBufferSource();
       src.buffer = buffer;
       src.loop = true;
@@ -126,10 +155,13 @@ export class StoryMusic {
   }
 
   stop() {
+    this.run++;
     document.removeEventListener('visibilitychange', this.onVis);
     this.src?.stop();
-    void this.ctx?.close();
-    this.ctx = null;
+    this.gain?.disconnect();
+    this.src = null;
+    this.gain = null;
+    this.ctx = null; // the shared context stays open for the next story
   }
 }
 

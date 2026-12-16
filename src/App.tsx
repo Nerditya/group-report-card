@@ -4,6 +4,7 @@ import { local } from './region';
 import { demoStats } from './demo/demoChat';
 import { ExportSteps } from './pages/ExportSteps';
 import { Credit, Footer, isLegalPath, LegalPage } from './pages/Legal';
+import { unlockAudio } from './story/music';
 import { buildSlides } from './story/slides';
 import { makeNameFn } from './story/format';
 import type { DateOrder } from './parser/types';
@@ -113,10 +114,10 @@ export function App() {
           <h2>Quick question</h2>
           <p>How does your phone write the date for 5 June?</p>
           <div className="stack-btns">
-            <button className="btn btn-ink" onClick={() => run(screen.bytes, 'DMY')}>
+            <button className="btn btn-ink" onClick={() => (unlockAudio(), run(screen.bytes, 'DMY'))}>
               05/06 (day first)
             </button>
-            <button className="btn btn-ink" onClick={() => run(screen.bytes, 'MDY')}>
+            <button className="btn btn-ink" onClick={() => (unlockAudio(), run(screen.bytes, 'MDY'))}>
               06/05 (month first)
             </button>
           </div>
@@ -133,7 +134,7 @@ function Center({ children }: { children: React.ReactNode }) {
 
 function Home({ onFile }: { onFile: (f: File | undefined) => void }) {
   const upload = (
-    <label className="btn btn-hot upload">
+    <label className="btn btn-hot upload" onClick={unlockAudio}>
       Upload chat
       <input type="file" accept=".txt,.zip,text/plain,application/zip" hidden onChange={(e) => onFile(e.target.files?.[0])} />
     </label>
